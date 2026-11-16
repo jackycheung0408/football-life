@@ -1,4 +1,4 @@
--- 足球員模擬器：全球排行榜 + 追思館加固
+-- 足球員模擬器：全球排行榜（追思館加固部分搬到人生模擬器 repo 的 supabase/lives.sql；has_bad_words 兩邊都有，create or replace 可重複執行）
 -- 原則：只能新增與讀取；數值有上下限與合理性檢查；限制送出頻率；擋髒話；檢舉 3 次自動隱藏
 
 -- ── 共用：髒話過濾 ──
@@ -74,15 +74,3 @@ $$;
 revoke all on function public.fb_report(bigint) from public;
 grant execute on function public.fb_report(bigint) to anon, authenticated;
 
--- ── 追思館（lives）加固：長度上限、髒話、全站頻率 ──
-alter table public.lives drop constraint if exists lives_len;
-alter table public.lives add constraint lives_len check (char_length(name) <= 30 and char_length(coalesce(words,'')) <= 300 and char_length(coalesce(country,'')) <= 20) not valid;
-create or replace function public.lives_guard() returns trigger language plpgsql security definer set search_path = public as $$
-begin
-  if has_bad_words(new.name) or has_bad_words(new.words) then raise exception 'bad words'; end if;
-  if (select count(*) from lives where created_at > now() - interval '1 minute') >= 20 then raise exception 'busy'; end if;
-  new.created_at := now(); new.candles := 0;
-  return new;
-end $$;
-drop trigger if exists lives_guard on public.lives;
-create trigger lives_guard before insert on public.lives for each row execute function public.lives_guard();

@@ -1,5 +1,5 @@
 // 足球員模擬器自動測試：推上網站前跑一次
-// 用法：node football/test/run.js [生涯數]
+// 用法：node test/run.js [生涯數]
 // 會用假的瀏覽器環境跑完整生涯，檢查：不會當掉、機率在合理範圍、對手與球隊合理、存檔不會太大
 const fs=require("fs"),path=require("path");
 const dir=path.join(__dirname,"..");
